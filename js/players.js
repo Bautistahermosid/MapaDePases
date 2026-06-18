@@ -7,6 +7,7 @@ const PLAYER_R = 20; // player circle radius in SVG units
 // ============================================================
 function renderPlayers() {
   const layer = document.getElementById('layer-players');
+  if (!layer) return;
   const { home, away } = getVisiblePlayers();
   let html = '';
 
@@ -81,6 +82,11 @@ function onPlayerMouseDown(e) {
 
   if (AppState.passMode) {
     handlePassClick(team, id);
+    return;
+  }
+
+  if (AppState.shotMode) {
+    handleShotClick(team, id);
     return;
   }
 

@@ -138,13 +138,17 @@ function setupSetupModal() {
     if (!hasData || confirm('¿Comenzar un nuevo partido? Se borrarán los jugadores y todos los pases.')) {
       // Resetear estado completo
       AppState.passes = [];
+      AppState.shots  = [];
       AppState.teams.home = { name: 'Local',     color: '#3b82f6', formation: '4-4-2', players: [] };
       AppState.teams.away = { name: 'Visitante', color: '#ef4444', formation: '4-4-2', players: [] };
       AppState.passMode   = false;
       AppState.passFlow   = { state: 'idle', from: null };
+      AppState.shotMode   = false;
+      AppState.shotFlow   = { state: 'idle', team: null, playerId: null };
       AppState.setupDone  = false;
       AppState.filters    = { showPassesHome: true, showPassesAway: true, showComplete: true, showIntercepted: true };
       AppState.viewMode   = 'full';
+      AppState.panels     = ['main'];
 
       // Cancelar flujo de pase activo
       cancelPassFlow();
@@ -188,8 +192,12 @@ function initMainApp() {
   if (hf) hf.value = AppState.teams.home.formation;
   if (af) af.value = AppState.teams.away.formation;
 
-  renderPlayers();
-  renderPasses();
+  if (typeof renderPanelsGrid === 'function') {
+    renderPanelsGrid();
+  } else {
+    renderPlayers();
+    renderPasses();
+  }
   updateStats();
   updateRecentPasses();
   updateViewUI();

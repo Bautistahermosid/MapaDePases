@@ -4,12 +4,16 @@
 // FIELD DRAWING (SVG)
 // ============================================================
 function drawField() {
+  const grassEl = document.getElementById('layer-grass');
+  const linesEl = document.getElementById('layer-field-lines');
+  if (!grassEl || !linesEl) return;
+
   const F   = FIELD;
   const lw  = 1.5;
   const lc  = 'rgba(255,255,255,0.35)';
 
   // --- Grass ---
-  document.getElementById('layer-grass').innerHTML = `
+  grassEl.innerHTML = `
     <rect x="0" y="0" width="${F.svgW}" height="${F.svgH}" fill="#080d14"/>
     <rect x="${F.left}" y="${F.top}" width="${F.fieldW}" height="${F.fieldH}" fill="url(#grass-stripes)"/>
     <rect x="${F.left}" y="${F.top}" width="${F.fieldW}" height="${F.fieldH}" fill="url(#field-vignette)" opacity="0.6"/>
@@ -93,7 +97,7 @@ function drawField() {
           font-weight="800" text-anchor="middle" letter-spacing="3"></text>
   `;
 
-  document.getElementById('layer-field-lines').innerHTML = lines;
+  linesEl.innerHTML = lines;
   updateFieldLabels();
 }
 

@@ -78,6 +78,7 @@ function confirmPass(type) {
   renderPasses();
   updateStats();
   updateRecentPasses();
+  if (typeof renderPanelsGrid === 'function') renderPanelsGrid();
 }
 
 function closePassConfirmModal() {
@@ -121,6 +122,7 @@ function clearTempLine() {
 // ============================================================
 function renderPasses() {
   const layer   = document.getElementById('layer-passes');
+  if (!layer) return;
   const filters = AppState.filters;
   const vis     = getVisiblePlayers();
   const visIds  = {

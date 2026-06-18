@@ -9,12 +9,16 @@ const AppState = {
     away: { name: 'Visitante', color: '#ef4444', formation: '4-4-2', players: [] }
   },
   passes: [],       // [{id, fromTeam, fromId, toTeam, toId, type, timestamp}]
+  shots: [],        // [{id, team, playerId, x, y, type, timestamp}]
   viewMode: 'full', // 'full' | 'home' | 'away' | 'tactical'
   tacticalFilter: { home: ['gk','def','mid','fwd'], away: ['gk','def','mid','fwd'] },
   filters: { showPassesHome: true, showPassesAway: true, showComplete: true, showIntercepted: true },
   passFlow: { state: 'idle', from: null }, // state: 'idle' | 'from' | 'to'
   passMode: false,
-  setupDone: false
+  shotFlow: { state: 'idle', team: null, playerId: null },
+  shotMode: false,
+  setupDone: false,
+  panels: ['main']  // array of panel types: 'main' | 'heatmap' | 'shots-home' | 'shots-away'
 };
 
 // ---- Persistence ----
@@ -23,10 +27,12 @@ function saveState() {
     localStorage.setItem('mapaPases_v1', JSON.stringify({
       teams:          AppState.teams,
       passes:         AppState.passes,
+      shots:          AppState.shots,
       viewMode:       AppState.viewMode,
       tacticalFilter: AppState.tacticalFilter,
       filters:        AppState.filters,
-      setupDone:      AppState.setupDone
+      setupDone:      AppState.setupDone,
+      panels:         AppState.panels
     }));
   } catch(e) { /* storage full or unavailable */ }
 }
@@ -39,10 +45,12 @@ function loadState() {
     if (d.teams?.home) Object.assign(AppState.teams.home, d.teams.home);
     if (d.teams?.away) Object.assign(AppState.teams.away, d.teams.away);
     AppState.passes         = d.passes         || [];
+    AppState.shots          = d.shots          || [];
     AppState.viewMode       = d.viewMode        || 'full';
     if (d.tacticalFilter)   AppState.tacticalFilter = d.tacticalFilter;
     if (d.filters)          AppState.filters        = d.filters;
     AppState.setupDone      = d.setupDone       || false;
+    AppState.panels         = d.panels          || ['main'];
     return AppState.setupDone && AppState.teams.home.players.length > 0;
   } catch(e) { return false; }
 }

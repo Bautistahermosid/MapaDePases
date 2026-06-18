@@ -27,6 +27,7 @@ function setViewMode(mode) {
   renderPlayers();
   renderPasses();
   saveState();
+  if (typeof renderPanelsGrid === 'function') renderPanelsGrid();
 }
 
 function updateViewUI() {
@@ -60,6 +61,7 @@ function setupTacticalFilters() {
       renderPlayers();
       renderPasses();
       saveState();
+      if (typeof renderPanelsGrid === 'function') renderPanelsGrid();
     });
   });
 }

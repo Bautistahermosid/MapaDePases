@@ -165,6 +165,23 @@
   </div>
 </div>
 
+<!-- ================================================================
+     SHOT CONFIRM MODAL
+================================================================ -->
+<div id="shot-confirm-modal" class="modal-overlay">
+  <div class="modal-box pass-modal-box">
+    <div class="pm-icon">🥅</div>
+    <h3 class="pm-title">¿Resultado del tiro?</h3>
+    <div id="shot-confirm-description" class="pm-desc"></div>
+    <div class="pm-btns">
+      <button id="btn-shot-goal"        class="btn btn-success btn-lg">⚽ ¡Gol!</button>
+      <button id="btn-shot-saved"       class="btn btn-primary btn-lg">👐 Atajado / Palo</button>
+      <button id="btn-shot-missed"      class="btn btn-danger  btn-lg">❌ Desviado / Afuera</button>
+      <button id="btn-shot-cancel"      class="btn btn-ghost">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Tooltip -->
 <div id="player-tooltip" class="tooltip"></div>
 
@@ -198,8 +215,14 @@
     </div>
 
     <div class="hdr-actions">
-      <button id="btn-pass-mode" class="btn btn-record">
-        <span class="rdot"></span>Registrar Pase
+      <button id="btn-pass-mode" class="btn btn-record" title="Registrar Pase (P)">
+        <span class="rdot"></span>Pase
+      </button>
+      <button id="btn-shot-mode" class="btn btn-record btn-shot-record" title="Registrar Tiro (T)">
+        <span class="sdot"></span>Tiro
+      </button>
+      <button id="btn-add-panel" class="btn btn-primary" title="Añadir pantalla dividida">
+        <span>+ Pantalla</span>
       </button>
       <button id="btn-undo"  class="btn btn-icon" title="Deshacer último pase (Ctrl+Z)">↩</button>
       <button id="btn-setup" class="btn btn-icon" title="Configuración">⚙</button>
@@ -290,54 +313,48 @@
 
     <!-- FIELD CONTAINER -->
     <main id="field-container">
-      <div id="field-wrapper">
-        <svg id="field-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1060"
-             preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <!-- Grass stripes -->
-            <pattern id="grass-stripes" x="0" y="0" width="700" height="90" patternUnits="userSpaceOnUse">
-              <rect width="700" height="45" fill="#12221a"/>
-              <rect y="45" width="700" height="45" fill="#172b21"/>
-            </pattern>
-            <!-- Field edge vignette -->
-            <radialGradient id="field-vignette" cx="50%" cy="50%" r="70%">
-              <stop offset="40%" stop-color="transparent"/>
-              <stop offset="100%" stop-color="rgba(0,0,0,0.6)"/>
-            </radialGradient>
-            <!-- Arrow markers -->
-            <marker id="arrow-complete" viewBox="0 0 10 10" refX="9" refY="5"
-                    markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
-            </marker>
-            <marker id="arrow-intercepted" viewBox="0 0 10 10" refX="9" refY="5"
-                    markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e"/>
-            </marker>
-            <marker id="arrow-temp" viewBox="0 0 10 10" refX="9" refY="5"
-                    markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,0.7)"/>
-            </marker>
-            <!-- Glow filter -->
-            <filter id="glow-filter" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur stdDeviation="4" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
+      <!-- Shared SVG definitions (hidden) -->
+      <svg style="display:none">
+        <defs>
+          <!-- Grass stripes -->
+          <pattern id="grass-stripes" x="0" y="0" width="700" height="90" patternUnits="userSpaceOnUse">
+            <rect width="700" height="45" fill="#12221a"/>
+            <rect y="45" width="700" height="45" fill="#172b21"/>
+          </pattern>
+          <!-- Field edge vignette -->
+          <radialGradient id="field-vignette" cx="50%" cy="50%" r="70%">
+            <stop offset="40%" stop-color="transparent"/>
+            <stop offset="100%" stop-color="rgba(0,0,0,0.6)"/>
+          </radialGradient>
+          <!-- Arrow markers -->
+          <marker id="arrow-complete" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+          </marker>
+          <marker id="arrow-intercepted" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e"/>
+          </marker>
+          <marker id="arrow-temp" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,0.7)"/>
+          </marker>
+          <!-- Glow filter -->
+          <filter id="glow-filter" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+      </svg>
 
-          <!-- Layer order: grass < lines < passes < temp-line < players -->
-          <g id="layer-grass"></g>
-          <g id="layer-field-lines"></g>
-          <g id="layer-passes"></g>
-          <g id="layer-temp-line"></g>
-          <g id="layer-players"></g>
-        </svg>
-      </div>
+      <!-- Split panels grid -->
+      <div id="panels-grid" class="panels-grid"></div>
 
-      <!-- Pass recording status bar -->
+      <!-- Unified recording status bar -->
       <div id="pass-status-bar" class="status-bar hidden">
         <div class="sb-inner">
           <span class="sb-dot"></span>
-          <span id="pass-status-text">Seleccioná el jugador que hizo el pase</span>
+          <span id="pass-status-text">Seleccioná el jugador</span>
         </div>
         <button id="btn-cancel-pass" class="btn btn-ghost btn-sm">Cancelar (Esc)</button>
       </div>
@@ -398,6 +415,7 @@
 <script src="js/views.js"></script>
 <script src="js/players.js"></script>
 <script src="js/passes.js"></script>
+<script src="js/shots.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/export.js"></script>
 <script src="js/setup.js"></script>
