@@ -51,9 +51,10 @@ function buildPlayerSVG(p, team) {
             font-family="Inter,sans-serif" font-weight="700"
             text-anchor="middle" dominant-baseline="middle"
             pointer-events="none">${p.number}</text>
-      <text x="0" y="${PLAYER_R + 13}" fill="rgba(255,255,255,0.92)" font-size="9"
-            font-family="Inter,sans-serif" font-weight="500"
-            text-anchor="middle" pointer-events="none">${name}</text>
+      <text x="0" y="${PLAYER_R + 13}" fill="rgba(255,255,255,0.95)" font-size="9.5"
+            font-family="Inter,sans-serif" font-weight="600"
+            text-anchor="middle" pointer-events="none"
+            style="text-shadow: 0 1px 3px rgba(0,0,0,0.95)">${name}</text>
     </g>`;
 }
 

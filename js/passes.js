@@ -179,9 +179,10 @@ function buildArrow(pass, count) {
     const mx = (x1 + x2) / 2 - uy * 11;
     const my = (y1 + y2) / 2 + ux * 11;
     return `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}"
-              fill="${color}" font-size="10" font-family="Inter,sans-serif"
-              font-weight="700" text-anchor="middle" dominant-baseline="middle"
-              opacity="${Math.min(opacity + 0.3, 1)}">${count}</text>`;
+              fill="${color}" font-size="10.5" font-family="Inter,sans-serif"
+              font-weight="800" text-anchor="middle" dominant-baseline="middle"
+              opacity="${Math.min(opacity + 0.3, 1)}"
+              style="text-shadow: 0 1px 3px rgba(0,0,0,0.95)">${count}</text>`;
   })() : '';
 
   return `<g class="pass-arrow">

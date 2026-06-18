@@ -5,14 +5,14 @@
 // ============================================================
 function drawField() {
   const F   = FIELD;
-  const lw  = 2;
-  const lc  = 'rgba(255,255,255,0.88)';
+  const lw  = 1.5;
+  const lc  = 'rgba(255,255,255,0.35)';
 
   // --- Grass ---
   document.getElementById('layer-grass').innerHTML = `
-    <rect x="0" y="0" width="${F.svgW}" height="${F.svgH}" fill="#0c1820"/>
+    <rect x="0" y="0" width="${F.svgW}" height="${F.svgH}" fill="#080d14"/>
     <rect x="${F.left}" y="${F.top}" width="${F.fieldW}" height="${F.fieldH}" fill="url(#grass-stripes)"/>
-    <rect x="${F.left}" y="${F.top}" width="${F.fieldW}" height="${F.fieldH}" fill="url(#field-vignette)" opacity="0.4"/>
+    <rect x="${F.left}" y="${F.top}" width="${F.fieldW}" height="${F.fieldH}" fill="url(#field-vignette)" opacity="0.6"/>
   `;
 
   const penL  = F.midX - F.penAreaHalfW;
@@ -56,7 +56,7 @@ function drawField() {
           fill="none" stroke="${lc}" stroke-width="${lw}"/>
     <!-- Goal -->
     <rect x="${glL}" y="${F.top - F.goalDepth}" width="${F.goalHalfW*2}" height="${F.goalDepth}"
-          fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.65)" stroke-width="${lw}"/>
+          fill="rgba(255,255,255,0.02)" stroke="${lc}" stroke-width="${lw}"/>
 
     <!-- ─── BOTTOM (Home) ─── -->
     <!-- Penalty area -->
@@ -72,7 +72,7 @@ function drawField() {
           fill="none" stroke="${lc}" stroke-width="${lw}"/>
     <!-- Goal -->
     <rect x="${glL}" y="${F.bottom}" width="${F.goalHalfW*2}" height="${F.goalDepth}"
-          fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.65)" stroke-width="${lw}"/>
+          fill="rgba(255,255,255,0.02)" stroke="${lc}" stroke-width="${lw}"/>
 
     <!-- Corner arcs (curves INTO the field) -->
     <path d="M ${F.left+r} ${F.top} A ${r} ${r} 0 0 1 ${F.left} ${F.top+r}"

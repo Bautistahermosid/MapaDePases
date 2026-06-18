@@ -84,7 +84,7 @@ function updateTeamStats() {
 }
 
 function updatePlayerStats() {
-  const activeFlt = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+  const activeFlt = document.querySelector('.pfilt-btn.active')?.dataset.filter || 'all';
   const teams     = activeFlt === 'all' ? ['home','away'] : [activeFlt];
   let html        = '';
 
