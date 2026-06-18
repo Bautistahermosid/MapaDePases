@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa de Pases — Análisis Táctico de Fútbol</title>
+  <meta name="description" content="Registrá pases, visualizá formaciones y analizá estadísticas tácticas de fútbol en tiempo real.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<!-- ================================================================
+     SETUP MODAL (3 steps)
+================================================================ -->
+<div id="setup-modal" class="modal-overlay active">
+  <div class="modal-box setup-box">
+
+    <!-- Progress indicator -->
+    <div class="step-progress">
+      <div class="step-indicator active" data-step="1">
+        <span class="si-num">1</span><span class="si-lbl">Equipos</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-indicator" data-step="2">
+        <span class="si-num">2</span><span class="si-lbl">Local</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-indicator" data-step="3">
+        <span class="si-num">3</span><span class="si-lbl">Visitante</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Team config -->
+    <div id="ss-1" class="setup-step active">
+      <h2 class="setup-title">Configurar Partido ⚽</h2>
+      <div class="teams-grid">
+
+        <div class="team-config-panel">
+          <div class="tc-header home-badge">Equipo Local 🏠</div>
+          <div class="form-group">
+            <label>Nombre</label>
+            <input id="home-name" type="text" value="Local" placeholder="Nombre del equipo" class="fi">
+          </div>
+          <div class="form-group">
+            <label>Color</label>
+            <div class="color-row">
+              <input id="home-color" type="color" value="#3b82f6" class="color-input">
+              <div class="swatches">
+                <button class="color-swatch" data-team="home" data-color="#3b82f6" style="background:#3b82f6"></button>
+                <button class="color-swatch" data-team="home" data-color="#06b6d4" style="background:#06b6d4"></button>
+                <button class="color-swatch" data-team="home" data-color="#22c55e" style="background:#22c55e"></button>
+                <button class="color-swatch" data-team="home" data-color="#f59e0b" style="background:#f59e0b"></button>
+                <button class="color-swatch" data-team="home" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+                <button class="color-swatch" data-team="home" data-color="#e2e8f0" style="background:#e2e8f0"></button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Formación</label>
+            <select id="home-formation" class="fi">
+              <option value="4-4-2">4-4-2</option>
+              <option value="4-3-3">4-3-3</option>
+              <option value="4-2-3-1">4-2-3-1</option>
+              <option value="3-5-2">3-5-2</option>
+              <option value="5-3-2">5-3-2</option>
+              <option value="3-4-3">3-4-3</option>
+              <option value="4-5-1">4-5-1</option>
+              <option value="4-1-4-1">4-1-4-1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="vs-col">VS</div>
+
+        <div class="team-config-panel">
+          <div class="tc-header away-badge">Equipo Visitante ✈️</div>
+          <div class="form-group">
+            <label>Nombre</label>
+            <input id="away-name" type="text" value="Visitante" placeholder="Nombre del equipo" class="fi">
+          </div>
+          <div class="form-group">
+            <label>Color</label>
+            <div class="color-row">
+              <input id="away-color" type="color" value="#ef4444" class="color-input">
+              <div class="swatches">
+                <button class="color-swatch" data-team="away" data-color="#ef4444" style="background:#ef4444"></button>
+                <button class="color-swatch" data-team="away" data-color="#f97316" style="background:#f97316"></button>
+                <button class="color-swatch" data-team="away" data-color="#ec4899" style="background:#ec4899"></button>
+                <button class="color-swatch" data-team="away" data-color="#10b981" style="background:#10b981"></button>
+                <button class="color-swatch" data-team="away" data-color="#a855f7" style="background:#a855f7"></button>
+                <button class="color-swatch" data-team="away" data-color="#6b7280" style="background:#6b7280"></button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Formación</label>
+            <select id="away-formation" class="fi">
+              <option value="4-4-2">4-4-2</option>
+              <option value="4-3-3">4-3-3</option>
+              <option value="4-2-3-1">4-2-3-1</option>
+              <option value="3-5-2">3-5-2</option>
+              <option value="5-3-2">5-3-2</option>
+              <option value="3-4-3">3-4-3</option>
+              <option value="4-5-1">4-5-1</option>
+              <option value="4-1-4-1">4-1-4-1</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+      <div class="setup-nav">
+        <button id="btn-next-1" class="btn btn-primary btn-lg">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Home players -->
+    <div id="ss-2" class="setup-step">
+      <h2 class="setup-title">Jugadores — <span id="step2-title" style="color:#3b82f6">Local</span></h2>
+      <div class="player-table-wrap">
+        <table class="player-table">
+          <thead><tr><th>#</th><th>Número</th><th>Nombre</th><th>Posición</th></tr></thead>
+          <tbody id="home-tbody"></tbody>
+        </table>
+      </div>
+      <div class="setup-nav">
+        <button id="btn-back-2" class="btn btn-ghost">← Atrás</button>
+        <button id="btn-next-2" class="btn btn-primary btn-lg">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Away players -->
+    <div id="ss-3" class="setup-step">
+      <h2 class="setup-title">Jugadores — <span id="step3-title" style="color:#ef4444">Visitante</span></h2>
+      <div class="player-table-wrap">
+        <table class="player-table">
+          <thead><tr><th>#</th><th>Número</th><th>Nombre</th><th>Posición</th></tr></thead>
+          <tbody id="away-tbody"></tbody>
+        </table>
+      </div>
+      <div class="setup-nav">
+        <button id="btn-back-3" class="btn btn-ghost">← Atrás</button>
+        <button id="btn-finish" class="btn btn-success btn-lg">⚽ ¡Empezar!</button>
+      </div>
+    </div>
+
+  </div><!-- /modal-box -->
+</div><!-- /setup-modal -->
+
+<!-- ================================================================
+     PASS CONFIRM MODAL
+================================================================ -->
+<div id="pass-confirm-modal" class="modal-overlay">
+  <div class="modal-box pass-modal-box">
+    <div class="pm-icon">⚽</div>
+    <h3 class="pm-title">¿Resultado del pase?</h3>
+    <div id="pass-confirm-description" class="pm-desc"></div>
+    <div class="pm-btns">
+      <button id="btn-pass-complete"     class="btn btn-success btn-lg">✓ Completado</button>
+      <button id="btn-pass-intercepted"  class="btn btn-danger  btn-lg">✗ Interceptado</button>
+      <button id="btn-pass-cancel"       class="btn btn-ghost">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tooltip -->
+<div id="player-tooltip" class="tooltip"></div>
+
+<!-- ================================================================
+     MAIN APP
+================================================================ -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header id="app-header">
+    <div class="hdr-brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="#58a6ff" stroke-width="2"/>
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="none" fill="none"/>
+        <polygon points="12,5 14.5,9 19,9.5 15.5,13 16.5,17.5 12,15 7.5,17.5 8.5,13 5,9.5 9.5,9" stroke="#58a6ff" stroke-width="1.2" fill="none"/>
+      </svg>
+      <span>Mapa de Pases</span>
+    </div>
+
+    <div class="hdr-match">
+      <span id="hdr-home" class="hdr-team home">Local</span>
+      <span class="hdr-vs">VS</span>
+      <span id="hdr-away" class="hdr-team away">Visitante</span>
+    </div>
+
+    <div class="hdr-views">
+      <button class="view-btn active" data-view="full"     id="view-full">⚽ Completo</button>
+      <button class="view-btn"        data-view="home"     id="view-home">🏠 Local</button>
+      <button class="view-btn"        data-view="away"     id="view-away">✈️ Visitante</button>
+      <button class="view-btn"        data-view="tactical" id="view-tactical">🎯 Táctico</button>
+    </div>
+
+    <div class="hdr-actions">
+      <button id="btn-pass-mode" class="btn btn-record">
+        <span class="rdot"></span>Registrar Pase
+      </button>
+      <button id="btn-undo"  class="btn btn-icon" title="Deshacer último pase (Ctrl+Z)">↩</button>
+      <button id="btn-setup" class="btn btn-icon" title="Configuración">⚙</button>
+      <button id="btn-reset-match" class="btn btn-icon btn-danger-ghost" title="Nuevo partido">🗑</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div id="main-content">
+
+    <!-- LEFT PANEL -->
+    <aside id="left-panel">
+
+      <div class="panel-section">
+        <div class="ps-title">Formaciones</div>
+        <div class="formation-row">
+          <label id="home-formation-label" class="form-team-lbl home">Local</label>
+          <select id="home-formation-select" class="formation-select">
+            <option value="4-4-2">4-4-2</option>
+            <option value="4-3-3">4-3-3</option>
+            <option value="4-2-3-1">4-2-3-1</option>
+            <option value="3-5-2">3-5-2</option>
+            <option value="5-3-2">5-3-2</option>
+            <option value="3-4-3">3-4-3</option>
+            <option value="4-5-1">4-5-1</option>
+            <option value="4-1-4-1">4-1-4-1</option>
+          </select>
+        </div>
+        <div class="formation-row">
+          <label id="away-formation-label" class="form-team-lbl away">Visitante</label>
+          <select id="away-formation-select" class="formation-select">
+            <option value="4-4-2">4-4-2</option>
+            <option value="4-3-3">4-3-3</option>
+            <option value="4-2-3-1">4-2-3-1</option>
+            <option value="3-5-2">3-5-2</option>
+            <option value="5-3-2">5-3-2</option>
+            <option value="3-4-3">3-4-3</option>
+            <option value="4-5-1">4-5-1</option>
+            <option value="4-1-4-1">4-1-4-1</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tactical filter (only in tactical view) -->
+      <div class="panel-section" id="tactical-filter" style="display:none">
+        <div class="ps-title">Filtro Táctico</div>
+        <div class="tact-team">
+          <div class="tact-team-lbl" id="tact-home-label">Local</div>
+          <label class="cb-row"><input type="checkbox" data-team="home" data-line="gk"  checked> Arquero</label>
+          <label class="cb-row"><input type="checkbox" data-team="home" data-line="def" checked> Defensas</label>
+          <label class="cb-row"><input type="checkbox" data-team="home" data-line="mid" checked> Mediocampo</label>
+          <label class="cb-row"><input type="checkbox" data-team="home" data-line="fwd" checked> Delanteros</label>
+        </div>
+        <div class="tact-team" style="margin-top:10px">
+          <div class="tact-team-lbl" id="tact-away-label">Visitante</div>
+          <label class="cb-row"><input type="checkbox" data-team="away" data-line="gk"  checked> Arquero</label>
+          <label class="cb-row"><input type="checkbox" data-team="away" data-line="def" checked> Defensas</label>
+          <label class="cb-row"><input type="checkbox" data-team="away" data-line="mid" checked> Mediocampo</label>
+          <label class="cb-row"><input type="checkbox" data-team="away" data-line="fwd" checked> Delanteros</label>
+        </div>
+      </div>
+
+      <!-- Visualization filters -->
+      <div class="panel-section">
+        <div class="ps-title">Visualización</div>
+        <label class="cb-row"><input type="checkbox" id="chk-home"        checked> Pases Local</label>
+        <label class="cb-row"><input type="checkbox" id="chk-away"        checked> Pases Visitante</label>
+        <label class="cb-row"><input type="checkbox" id="chk-complete"    checked> <span class="tag-green">✓</span> Completados</label>
+        <label class="cb-row"><input type="checkbox" id="chk-intercepted" checked> <span class="tag-red">✗</span> Interceptados</label>
+      </div>
+
+      <!-- Recent passes log -->
+      <div class="panel-section panel-section--grow">
+        <div class="ps-title">Últimos Pases</div>
+        <div id="recent-passes">
+          <p class="empty-state">Sin pases aún</p>
+        </div>
+      </div>
+
+      <div class="panel-section tip-section">
+        <div class="tip-hint">
+          <span class="key">P</span> = Modo pase &nbsp;·&nbsp;
+          <span class="key">Esc</span> = Cancelar &nbsp;·&nbsp;
+          <span class="key">Ctrl+Z</span> = Deshacer
+        </div>
+      </div>
+    </aside>
+
+    <!-- FIELD CONTAINER -->
+    <main id="field-container">
+      <div id="field-wrapper">
+        <svg id="field-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1060"
+             preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <!-- Grass stripes -->
+            <pattern id="grass-stripes" x="0" y="0" width="700" height="90" patternUnits="userSpaceOnUse">
+              <rect width="700" height="45" fill="#1a5c24"/>
+              <rect y="45" width="700" height="45" fill="#1e6828"/>
+            </pattern>
+            <!-- Field edge vignette -->
+            <radialGradient id="field-vignette" cx="50%" cy="50%" r="70%">
+              <stop offset="40%" stop-color="transparent"/>
+              <stop offset="100%" stop-color="rgba(0,0,0,0.5)"/>
+            </radialGradient>
+            <!-- Arrow markers -->
+            <marker id="arrow-complete" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#22c55e"/>
+            </marker>
+            <marker id="arrow-intercepted" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171"/>
+            </marker>
+            <marker id="arrow-temp" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerUnits="strokeWidth" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,0.7)"/>
+            </marker>
+            <!-- Glow filter -->
+            <filter id="glow-filter" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Layer order: grass < lines < passes < temp-line < players -->
+          <g id="layer-grass"></g>
+          <g id="layer-field-lines"></g>
+          <g id="layer-passes"></g>
+          <g id="layer-temp-line"></g>
+          <g id="layer-players"></g>
+        </svg>
+      </div>
+
+      <!-- Pass recording status bar -->
+      <div id="pass-status-bar" class="status-bar hidden">
+        <div class="sb-inner">
+          <span class="sb-dot"></span>
+          <span id="pass-status-text">Seleccioná el jugador que hizo el pase</span>
+        </div>
+        <button id="btn-cancel-pass" class="btn btn-ghost btn-sm">Cancelar (Esc)</button>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL (Stats) -->
+    <aside id="right-panel">
+      <div class="stats-tabs">
+        <button class="stats-tab active" data-tab="team">Equipo</button>
+        <button class="stats-tab"        data-tab="players">Jugadores</button>
+        <button class="stats-tab"        data-tab="connections">Conexiones</button>
+      </div>
+
+      <!-- Team stats -->
+      <div id="tab-team" class="tab-panel active">
+        <p class="empty-state">Sin datos aún</p>
+      </div>
+
+      <!-- Player stats -->
+      <div id="tab-players" class="tab-panel">
+        <div class="pfilt-row">
+          <button class="pfilt-btn active" data-filter="all">Todos</button>
+          <button class="pfilt-btn"        data-filter="home">Local</button>
+          <button class="pfilt-btn"        data-filter="away">Visitante</button>
+        </div>
+        <div id="player-stats-content"><p class="empty-state">Sin datos aún</p></div>
+      </div>
+
+      <!-- Connections stats -->
+      <div id="tab-connections" class="tab-panel">
+        <div id="connections-content"><p class="empty-state">Sin pases aún</p></div>
+      </div>
+
+      <!-- Export -->
+      <div class="export-section">
+        <div class="ps-title">Exportar</div>
+        <div class="export-btns">
+          <button id="btn-export-json" class="btn btn-export">
+            <span class="exp-icon">{ }</span>JSON
+          </button>
+          <button id="btn-export-csv" class="btn btn-export">
+            <span class="exp-icon">📊</span>CSV
+          </button>
+          <button id="btn-export-png" class="btn btn-export">
+            <span class="exp-icon">🖼</span>PNG
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </div><!-- /main-content -->
+</div><!-- /app -->
+
+<!-- Scripts: load in dependency order -->
+<script src="js/state.js"></script>
+<script src="js/formations.js"></script>
+<script src="js/field.js"></script>
+<script src="js/views.js"></script>
+<script src="js/players.js"></script>
+<script src="js/passes.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/export.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
